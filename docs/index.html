@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerForge — Zero-Cost Local AI Job Search Engine & Co-Pilot</title>
+  <meta name="description" content="Open-Source local zero-cost job search engine, dual ATS & modern Typst resume generator, Trafilatura web text extractor, drag-and-drop submission bundler, and STAR interview simulator.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --bg-card: rgba(18, 26, 43, 0.7);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --accent-gold: #b48a3c;
+      --accent-cyan: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.15);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      padding: 32px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      font-size: 15px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border-card);
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 80px 0 60px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 20px;
+      background: rgba(180, 138, 60, 0.15);
+      border: 1px solid rgba(180, 138, 60, 0.3);
+      color: #fcd34d;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 20px;
+      color: var(--text-muted);
+      max-width: 760px;
+      margin: 0 auto 40px;
+    }
+
+    .hero-banner-img {
+      width: 100%;
+      max-width: 900px;
+      border-radius: 16px;
+      border: 1px solid var(--border-card);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px var(--accent-glow);
+      margin-top: 20px;
+    }
+
+    /* Feature Grid */
+    .features {
+      padding: 80px 0;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 18px;
+      margin-bottom: 50px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 32px;
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* Terminal Code Block */
+    .terminal-section {
+      padding: 60px 0;
+    }
+
+    .terminal-box {
+      background: #060913;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .terminal-header {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .terminal-body {
+      padding: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: #e2e8f0;
+      line-height: 1.8;
+    }
+
+    .cmd-prompt { color: var(--accent-cyan); }
+    .cmd-out { color: var(--text-muted); }
+    .cmd-success { color: #34d399; }
+
+    footer {
+      padding: 40px 0;
+      text-align: center;
+      border-top: 1px solid var(--border-card);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="logo">⚡ CareerForge</div>
+      <div class="nav-links">
+        <a href="https://github.com/cerint/CareerForge" class="btn btn-outline" target="_blank">View on GitHub</a>
+        <a href="#quickstart" class="btn btn-primary">Get Started</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="badge">🚀 Open-Source Multi-Agent Skill</div>
+      <h1>Forge Your Career Path with Zero-Cost Local AI</h1>
+      <p>Automate job discovery across LinkedIn, Indeed, and the Bundesagentur für Arbeit API. Extract job URLs with Trafilatura, generate dual ATS & modern design Typst PDFs, and package submission bundles locally.</p>
+      
+      <div style="display: flex; gap: 16px; justify-content: center; margin-bottom: 30px;">
+        <a href="#quickstart" class="btn btn-primary" style="padding: 14px 28px; font-size: 17px;">Install Skill</a>
+        <a href="https://github.com/cerint/CareerForge" class="btn btn-outline" style="padding: 14px 28px; font-size: 17px;">Star on GitHub ⭐</a>
+      </div>
+
+      <img src="assets/hero_banner.jpg" alt="CareerForge Laptop Hero Banner" class="hero-banner-img">
+    </section>
+
+    <section class="features">
+      <h2 class="section-title">Engineered for Maximum Impact</h2>
+      <p class="section-subtitle">Everything you need to automate your job application workflow locally.</p>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">📄</div>
+          <h3>Dual Typst Resume Generator</h3>
+          <p>Compiles <code>resume_ats.pdf</code> (100% single-column ATS parser friendly) and <code>resume_design.pdf</code> (Visual 2-column sidebar design with optional candidate photo).</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>Trafilatura Web Extractor</h3>
+          <p>Strips ads, headers, and footers from any job URL (LinkedIn, StepStone, Greenhouse, Lever) to extract raw markdown job descriptions instantly.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">📁</div>
+          <h3>Drag & Drop Submission Bundler</h3>
+          <p>Packages your tailored CVs, Anschreiben, and master certificates into a single clean subfolder with clean filenames ready to attach to emails or online forms.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">📩</div>
+          <h3>Recruiter Research & Outreach</h3>
+          <p>Researches hiring managers or team leads on company pages and generates 100-word personalized cold InMail messages.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">📊</div>
+          <h3>ATS Match Scoring</h3>
+          <p>Calculates Baseline Match Score % before tailoring and Tailored Potential Score % (~95%+) with exact keyword gap matrices.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">🎤</div>
+          <h3>STAR Mock Interview Simulator</h3>
+          <p>Conducts interactive terminal mock interviews with real-time rubric feedback on Situation, Task, Action, and Result.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="terminal-section" id="quickstart">
+      <h2 class="section-title">Quickstart CLI Installation</h2>
+      <p class="section-subtitle">Run environment bootstrapper and start onboarding in seconds.</p>
+
+      <div class="terminal-box">
+        <div class="terminal-header">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+          <span style="margin-left: 10px; font-size: 12px; color: #64748b;">bash - terminal</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="cmd-prompt">$</span> git clone https://github.com/cerint/CareerForge.git</div>
+          <div><span class="cmd-prompt">$</span> cd CareerForge</div>
+          <div><span class="cmd-prompt">$</span> python3 scripts/setup_environment.py</div>
+          <div class="cmd-out">[✓] Environment & dependencies ready!</div>
+          <br>
+          <div><span class="cmd-prompt"># Launch your AI Agent (Claude Code, Gemini, Antigravity, Codex)</span></div>
+          <div><span class="cmd-prompt">$</span> /setup</div>
+          <div class="cmd-success">[SUCCESS] 5-Question Onboarding Complete. Skill Activated! 🚀</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2026 CareerForge — MIT Open-Source License. Built for Claude Code, Gemini & Codex.</p>
+    </footer>
+  </div>
+
+</body>
+</html>
