@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 CareerForge: Multi-Source Job Search Engine
-Scrapes jobs from LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs, RemoteOK API,
-official German Bundesagentur für Arbeit REST API, StepStone Germany, Jobvector.de, and Meinestadt.de.
+Searches the official Bundesagentur für Arbeit REST API, StepStone Germany, the RemoteOK API,
+and LinkedIn and Indeed via python-jobspy (Glassdoor, ZipRecruiter and Google selectable).
 """
 
 import argparse
@@ -33,6 +33,9 @@ BA_API_KEY = "jobboerse-jobsuche"
 BA_DAY_FILTERS = (1, 7, 14, 28)
 BA_SALARY_UNITS = {"JAHRESGEHALT": "EUR/year", "MONATSGEHALT": "EUR/month", "STUNDENLOHN": "EUR/hour"}
 REMOTEOK_API_URL = "https://remoteok.com/api"
+# Checked 2026-11-30 (Germany and USA): google returns no rows, glassdoor fails with HTTP 400
+# "location not parsed", zip_recruiter answers HTTP 403. They stay selectable via --sites.
+DEFAULT_JOBSPY_SITES = ("linkedin", "indeed")
 
 DEFAULT_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -370,58 +373,6 @@ def fetch_stepstone_jobs(
         return []
 
 
-def fetch_jobvector_jobs(
-    search_term: str,
-    location: str,
-    results_wanted: int = 10,
-) -> List[Dict[str, Any]]:
-    """
-    Fetch specialist IT/STEM job listings from Jobvector Germany (jobvector.de).
-    """
-    source = "jobvector_de"
-    logger.info(f"Querying Jobvector.de (IT & STEM) for '{search_term}'...")
-    encoded_q = urllib.parse.quote(search_term)
-    url = f"https://www.jobvector.de/search/?q={encoded_q}"
-
-    try:
-        res = requests.get(url, headers=DEFAULT_HEADERS, timeout=10)
-        if res.status_code != 200:
-            report_http_failure(source, res)
-            return []
-
-        soup = BeautifulSoup(res.text, "html.parser")
-        items = soup.find_all("div", class_=lambda c: c and "job-item" in c.lower()) or soup.find_all("article")
-        
-        jobs = []
-        for idx, item in enumerate(items[:results_wanted]):
-            link_tag = item.find("a", href=True)
-            title = link_tag.get_text(strip=True) if link_tag else "N/A"
-            href = link_tag["href"] if link_tag else ""
-            if href.startswith("/"):
-                href = f"https://www.jobvector.de{href}"
-
-            if title and title != "N/A":
-                jobs.append({
-                    "id": stable_id("jobvector", href),
-                    "title": title,
-                    "company": "N/A",
-                    "location": location,
-                    "date_posted": "Recent",
-                    "job_url": href,
-                    "source": source,
-                    "description": f"IT & STEM Position: {title} via Jobvector.de",
-                    "salary": "N/A",
-                })
-
-        logger.info(f"Retrieved {len(jobs)} jobs from Jobvector.de.")
-        report_result(source, jobs, "parsed_nothing", "no job cards recognized (layout changed, bot wall, or genuinely empty)")
-        return jobs
-    except Exception as e:
-        logger.error(f"Error querying Jobvector.de: {e}")
-        report_source(source, "error", 0, str(e))
-        return []
-
-
 def fetch_remoteok_jobs(
     search_term: str,
     results_wanted: int = 10,
@@ -458,7 +409,7 @@ def fetch_remoteok_jobs(
                     "title": title,
                     "company": j.get("company", "N/A"),
                     "location": "Remote (Worldwide)",
-                    "date_posted": j.get("date", "")[:10] if j.get("date") else "N/A",
+                    "date_posted": j.get("date", "")[:10] if j.get("date") else "",
                     "job_url": j.get("url", "https://remoteok.com"),
                     "source": "remoteok",
                     "description": desc[:500] + ("..." if len(desc) > 500 else ""),
@@ -476,6 +427,33 @@ def fetch_remoteok_jobs(
         return []
 
 
+class _JobspyLogCollector(logging.Handler):
+    """Keeps the first warning/error each jobspy site logs, so the health report can say why it came back empty."""
+
+    def __init__(self):
+        super().__init__(level=logging.WARNING)
+        self.messages: Dict[str, str] = {}
+
+    def emit(self, record: logging.LogRecord) -> None:
+        site = re.sub(r"[^a-z]", "", record.name.split(":", 1)[-1].casefold())  # "JobSpy:ZipRecruiter" -> "ziprecruiter"
+        self.messages.setdefault(site, record.getMessage().split(" with response")[0][:160])
+
+
+def _jobspy_loggers() -> List[logging.Logger]:
+    # jobspy creates one non-propagating logger per site ("JobSpy:Indeed", ...) when it is imported.
+    return [logging.getLogger(name) for name in list(logging.root.manager.loggerDict) if name.startswith("JobSpy:")]
+
+
+def _report_empty_jobspy_site(site: str, collector: _JobspyLogCollector) -> None:
+    message = collector.messages.get(re.sub(r"[^a-z]", "", site.casefold()))
+    if not message:
+        report_source(site, "no_results", 0, "jobspy logged no error")
+        return
+    code = re.search(r"status code (\d{3})", message)
+    status = {"401": "blocked", "403": "blocked", "429": "rate_limited"}.get(code.group(1) if code else "", "error")
+    report_source(site, status, 0, f"jobspy: {message}")
+
+
 def fetch_jobspy_jobs(
     search_term: str,
     location: str,
@@ -488,7 +466,7 @@ def fetch_jobspy_jobs(
     Fetch job listings using python-jobspy (LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google).
     """
     if not sites:
-        sites = ["linkedin", "indeed", "glassdoor", "zip_recruiter"]
+        sites = list(DEFAULT_JOBSPY_SITES)
 
     try:
         from jobspy import scrape_jobs
@@ -499,7 +477,13 @@ def fetch_jobspy_jobs(
         return []
 
     logger.info(f"Querying python-jobspy on sites {sites} for '{search_term}' in '{location}'...")
-    
+
+    # jobspy catches per-site failures (blocks, 429s) itself, logs them and just returns fewer rows.
+    # Listen to its per-site loggers so an empty site can be reported with the actual reason.
+    collector = _JobspyLogCollector()
+    jobspy_loggers = _jobspy_loggers()
+    for jl in jobspy_loggers:
+        jl.addHandler(collector)
     try:
         jobs_df = scrape_jobs(
             site_name=sites,
@@ -510,9 +494,7 @@ def fetch_jobspy_jobs(
             country_indeed=detect_country(location, country),
             **({"google_search_term": f"{search_term} jobs near {location}"} if "google" in sites else {}),
         )
-        
-        # jobspy catches per-site failures (blocks, 429s) itself and just returns fewer rows,
-        # so the best available signal is which requested sites came back empty.
+
         site_counts: Dict[str, int] = {}
         if jobs_df is not None and not jobs_df.empty and "site" in jobs_df.columns:
             site_counts = jobs_df["site"].astype(str).value_counts().to_dict()
@@ -521,7 +503,7 @@ def fetch_jobspy_jobs(
             if n:
                 report_source(site, "ok", n)
             else:
-                report_source(site, "no_results", 0, "jobspy hides the cause (could be a block); check its log lines above")
+                _report_empty_jobspy_site(site, collector)
 
         if jobs_df is None or jobs_df.empty:
             logger.info("No jobs returned by jobspy scraper.")
@@ -566,6 +548,9 @@ def fetch_jobspy_jobs(
             if site not in already:
                 report_source(site, "error", 0, f"jobspy failed: {e}")
         return []
+    finally:
+        for jl in jobspy_loggers:
+            jl.removeHandler(collector)
 
 
 def main():
@@ -588,15 +573,16 @@ def main():
     parser.add_argument(
         "--sites",
         nargs="+",
-        default=["linkedin", "indeed", "glassdoor", "zip_recruiter", "google"],
-        help="Space-separated list of job boards for JobSpy (linkedin, indeed, glassdoor, zip_recruiter, google)",
+        default=list(DEFAULT_JOBSPY_SITES),
+        help="Space-separated list of job boards for JobSpy (linkedin, indeed, glassdoor, zip_recruiter, google). "
+             "glassdoor, zip_recruiter and google are off by default: they currently fail or return nothing.",
     )
     parser.add_argument(
         "--include-stepstone", action="store_true", help="Include StepStone Germany scraper"
     )
-    parser.add_argument(
-        "--include-jobvector", action="store_true", help="Include Jobvector.de IT/STEM scraper"
-    )
+    # Jobvector.de was removed: it refuses every automated request (HTTP 403).
+    # The flag is still accepted so existing commands keep working.
+    parser.add_argument("--include-jobvector", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
         "--include-remoteok", action="store_true", help="Include RemoteOK API search"
     )
@@ -631,16 +617,10 @@ def main():
         )
         all_jobs.extend(stepstone_jobs)
 
-    # 3. Query Jobvector.de if requested
     if args.include_jobvector:
-        jobvector_jobs = fetch_jobvector_jobs(
-            search_term=args.search_term,
-            location=args.location,
-            results_wanted=args.results_wanted,
-        )
-        all_jobs.extend(jobvector_jobs)
+        logger.warning("--include-jobvector is ignored: Jobvector.de was removed because it refuses automated requests (HTTP 403).")
 
-    # 4. Query RemoteOK API if requested
+    # 3. Query RemoteOK API if requested
     if args.include_remoteok:
         remote_jobs = fetch_remoteok_jobs(
             search_term=args.search_term,
@@ -648,7 +628,7 @@ def main():
         )
         all_jobs.extend(remote_jobs)
 
-    # 5. Query python-jobspy
+    # 4. Query python-jobspy
     jobspy_jobs = fetch_jobspy_jobs(
         search_term=args.search_term,
         location=args.location,
