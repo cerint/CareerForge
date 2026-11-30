@@ -1,0 +1,66 @@
+{
+ "maxErgebnisse": 3,
+ "page": 1,
+ "size": 50,
+ "woOutput": {},
+ "facetten": {},
+ "ergebnisliste": [
+  {
+   "stellenangebotsart": "ARBEIT",
+   "stellenangebotsTitel": "Data Analyst (m/w/d)",
+   "firma": "Beispiel Logistik GmbH",
+   "referenznummer": "10000-0000000001-S",
+   "datumErsteVeroeffentlichung": "__RECENT__",
+   "stellenlokationen": [
+    {
+     "adresse": {
+      "plz": "20095",
+      "ort": "Hamburg",
+      "land": "DEUTSCHLAND"
+     }
+    },
+    {
+     "adresse": {
+      "plz": "28195",
+      "ort": "Bremen",
+      "land": "DEUTSCHLAND"
+     }
+    }
+   ],
+   "verguetungsangabe": "JAHRESGEHALT",
+   "artDerVerguetung": "GEHALTSSPANNE",
+   "gehaltsspanneVon": 65000.0,
+   "gehaltsspanneBis": 78000.0,
+   "homeofficemoeglich": true,
+   "vertragsdauer": "UNBEFRISTET",
+   "hauptberuf": "Data-Analyst/in"
+  },
+  {
+   "stellenangebotsart": "ARBEIT",
+   "stellenangebotsTitel": "Lagerhelfer (m/w/d)",
+   "firma": "Muster Handel AG",
+   "referenznummer": "10000-0000000002-S",
+   "datumErsteVeroeffentlichung": "__RECENT__",
+   "stellenlokationen": [
+    {
+     "adresse": {
+      "ort": "Hamburg"
+     }
+    }
+   ],
+   "verguetungsangabe": "STUNDENLOHN",
+   "artDerVerguetung": "FESTGEHALT",
+   "festgehalt": 17.35,
+   "vertragsdauer": "BEFRISTET"
+  },
+  {
+   "stellenangebotsart": "ARBEIT",
+   "stellenangebotsTitel": "Controller (w/m/d)",
+   "firma": "Demo Versicherung SE",
+   "referenznummer": "10000-0000000003-S",
+   "datumErsteVeroeffentlichung": "__OLD__",
+   "stellenlokationen": [],
+   "verguetungsangabe": "KEINE_ANGABEN"
+  }
+ ]
+}

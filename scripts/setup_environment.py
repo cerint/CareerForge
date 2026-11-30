@@ -39,8 +39,8 @@ def main():
     # 1. Check Python Version
     py_ver = sys.version_info
     print(f"[*] Python version: {py_ver.major}.{py_ver.minor}.{py_ver.micro}")
-    if py_ver.major < 3 or (py_ver.major == 3 and py_ver.minor < 9):
-        print("[!] Error: Python 3.9+ is required.")
+    if py_ver.major < 3 or (py_ver.major == 3 and py_ver.minor < 10):
+        print("[!] Error: Python 3.10+ is required (the pinned packages need it).")
         sys.exit(1)
 
     # 2. Check Typst

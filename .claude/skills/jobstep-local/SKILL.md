@@ -24,7 +24,7 @@ Ask the user:
 > *"Wie kann CareerForge dir helfen?"*
 - **Option 1 — Mehr Einladungen bekommen**: Focus on maximum ATS keyword density & high-impact STAR bullet rewrites.
 - **Option 2 — Schneller bewerben**: Focus on instant dual-PDF generation & drag-and-drop submission bundles.
-- **Option 3 — Passende Jobs finden**: Focus on multi-platform German job searching (Bundesagentur für Arbeit, StepStone, Jobvector, LinkedIn).
+- **Option 3 — Passende Jobs finden**: Focus on multi-platform German job searching (Bundesagentur für Arbeit, StepStone, LinkedIn, Indeed).
 
 ### Step 3: Master Resume Setup (Upload or Build From Scratch)
 Ask the user:
@@ -80,7 +80,7 @@ Executes `python scripts/setup_environment.py` and guides the user through the 6
 2. Generates a personalized 100-word cold InMail message saved to `applications/YYYY-MM_Company_Role/recruiter_outreach.md`.
 
 ### 5. `/search <query> <location>` — German & Global Job Search Engine
-Executes multi-source job board scraper (Bundesagentur für Arbeit API, StepStone Germany, Jobvector.de, LinkedIn, Indeed, Glassdoor, ZipRecruiter, Google Jobs, RemoteOK API).
+Executes multi-source job board scraper (Bundesagentur für Arbeit API, StepStone Germany (`--include-stepstone`), RemoteOK API (`--include-remoteok`), and LinkedIn and Indeed via jobspy (default). Glassdoor, ZipRecruiter and Google can be added with `--sites` but currently fail or return nothing).
 The script ends with a "SOURCE HEALTH" table. Report to the user any source marked blocked, rate-limited, error, or "page loaded, nothing parsed" instead of presenting an empty result as "no jobs".
 
 ### 6. `/interview` — STAR Terminal Mock Interview Simulator

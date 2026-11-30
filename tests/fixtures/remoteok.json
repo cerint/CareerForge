@@ -1,0 +1,51 @@
+[
+ {
+  "legal": "API Terms of Service: please link back to the job URL and mention Remote OK as a source."
+ },
+ {
+  "id": "1001",
+  "position": "Senior Data Analyst",
+  "company": "Example Remote Co",
+  "tags": [
+   "data",
+   "analytics",
+   "sql"
+  ],
+  "description": "<p>Work with <b>dashboards</b> &amp; SQL.</p>",
+  "date": "2026-11-28T10:00:00+00:00",
+  "url": "https://remoteok.com/remote-jobs/1001",
+  "salary": "60k-80k"
+ },
+ {
+  "id": "1002",
+  "position": "Appointment Setter",
+  "company": "Example Sales Ltd",
+  "tags": [
+   "sales"
+  ],
+  "description": "Great for a future data analyst!",
+  "date": "2026-11-28T09:00:00+00:00",
+  "url": "https://remoteok.com/remote-jobs/1002"
+ },
+ {
+  "id": "1003",
+  "position": "Data Engineer – Platform",
+  "company": "Beispiel GmbH",
+  "tags": [
+   "python",
+   "data"
+  ],
+  "description": "Pipelines",
+  "url": "https://remoteok.com/remote-jobs/1003"
+ },
+ {
+  "id": "1004",
+  "position": "Metadata Specialist",
+  "company": "Example Archive",
+  "tags": [
+   "metadata"
+  ],
+  "description": "",
+  "url": "https://remoteok.com/remote-jobs/1004"
+ }
+]

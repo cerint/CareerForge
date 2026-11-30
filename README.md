@@ -91,6 +91,21 @@ During onboarding, you will be guided through 5 structured setup questions:
 
 ---
 
+## 🧪 Running Tests
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+```
+
+The tests run offline against saved copies of real API responses and pages in `tests/fixtures/`. A separate live check runs daily on GitHub Actions, so a job site that changes its API or layout shows up as a failed run. Run it locally with:
+
+```bash
+CAREERFORGE_LIVE=1 .venv/bin/python -m pytest tests/test_live_sources.py -rs
+```
+
+---
+
 ## 📄 License
 
 MIT License — 100% Free & Open Source.
